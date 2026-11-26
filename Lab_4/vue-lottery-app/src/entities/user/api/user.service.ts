@@ -1,33 +1,48 @@
-import { http } from '@/api/http-client';
-import type { User, CreateUserDto, UpdateUserDto, UsersResponse } from '@/types/user';
-import type { Readable, Creatable, Editable, Deletable } from './interfaces';
+﻿import { http } from '@/shared/api';
+import type { Readable, Creatable, Editable, Deletable, PaginatedResponse } from '@/shared/api';
+import type { User, CreateUserDto, UpdateUserDto } from '../model/types';
 
-export class UserService implements Readable<User>, Creatable<User, CreateUserDto>, Editable<User, UpdateUserDto>, Deletable {
-  async getAll({ limit = 10, skip = 0 } = {}): Promise<{ items: User[]; total: number }> {
-    const data = await http<UsersResponse>(`/users?limit=${limit}&skip=${skip}`);
-    return { items: data.users, total: data.total };
+interface DummyUsersResponse {
+  users: User[];
+  total: number;
+  skip: number;
+  limit: number;
+}
+
+export class UserService
+  implements
+    Readable<User>,
+    Creatable<User, CreateUserDto>,
+    Editable<User, UpdateUserDto>,
+    Deletable
+{
+  async getAll(params: { limit: number; skip: number }): Promise<PaginatedResponse<User>> {
+    const res = await http<DummyUsersResponse>(`/users?limit=${params.limit}&skip=${params.skip}`);
+    return { items: res.users, total: res.total };
   }
 
-  async search(query: string, { limit = 10, skip = 0 } = {}): Promise<{ items: User[]; total: number }> {
-    const data = await http<UsersResponse>(`/users/search?q=${encodeURIComponent(query)}&limit=${limit}&skip=${skip}`);
-    return { items: data.users, total: data.total };
+  async search(query: string, params: { limit: number; skip: number }): Promise<PaginatedResponse<User>> {
+    const res = await http<DummyUsersResponse>(
+      `/users/search?q=${encodeURIComponent(query)}&limit=${params.limit}&skip=${params.skip}`
+    );
+    return { items: res.users, total: res.total };
   }
 
-  getById(id: number): Promise<User> {
+  async getById(id: number): Promise<User> {
     return http<User>(`/users/${id}`);
   }
 
-  create(data: CreateUserDto): Promise<User> {
+  async create(dto: CreateUserDto): Promise<User> {
     return http<User>('/users/add', {
       method: 'POST',
-      body: JSON.stringify(data),
+      body: JSON.stringify(dto),
     });
   }
 
-  update(id: number, data: UpdateUserDto): Promise<User> {
+  async update(id: number, dto: UpdateUserDto): Promise<User> {
     return http<User>(`/users/${id}`, {
       method: 'PUT',
-      body: JSON.stringify(data),
+      body: JSON.stringify(dto),
     });
   }
 

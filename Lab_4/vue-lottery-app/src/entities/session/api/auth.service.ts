@@ -1,16 +1,27 @@
-import { http } from '@/api/http-client';
-import type { AuthResponse, User } from '@/types/user';
+﻿import { http } from '@/shared/api';
+
+export interface LoginPayload {
+  username: string;
+  password: string;
+  expiresInMins?: number;
+}
+
+export interface AuthResponse {
+  id: number;
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  image: string;
+  accessToken: string;
+  refreshToken: string;
+}
 
 export class AuthService {
-  login(credentials: { username: string; password: string }): Promise<AuthResponse> {
+  async login(payload: LoginPayload): Promise<AuthResponse> {
     return http<AuthResponse>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ ...credentials, expiresInMins: 30 }),
-      skipAuth: true,
+      body: JSON.stringify({ ...payload, expiresInMins: 30 }),
     });
-  }
-
-  getMe(): Promise<User> {
-    return http<User>('/auth/me');
   }
 }
